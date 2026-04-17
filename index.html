@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>CampusSphere Innovator | Simplified Suggestion Form</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        /* (All CSS remains exactly the same as the previous working version) */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: radial-gradient(circle at 10% 20%, #eef2f9, #d4e0ec); min-height: 100vh; padding: 2rem 1.5rem; display: flex; align-items: center; justify-content: center; }
+        .auth-container { max-width: 520px; width: 100%; background: rgba(255,255,255,0.97); backdrop-filter: blur(4px); border-radius: 2.5rem; box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3); padding: 2.5rem 2rem; border: 1px solid rgba(255,255,240,0.8); }
+        .auth-header { text-align: center; margin-bottom: 2rem; }
+        .auth-header h2 { font-size: 2.2rem; font-weight: 700; background: linear-gradient(135deg, #0a2f44, #1b7b9e); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px; }
+        .auth-header i { font-size: 2.5rem; color: #ffb347; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .auth-toggle { display: flex; gap: 12px; justify-content: center; margin: 24px 0 12px; }
+        .auth-toggle button { background: transparent; border: none; padding: 10px 28px; border-radius: 60px; font-weight: 700; font-size: 1.1rem; cursor: pointer; color: #2c5f7a; transition: all 0.2s; border: 1.5px solid transparent; }
+        .auth-toggle button.active { background: #ffb347; color: #0a2f44; box-shadow: 0 6px 12px rgba(0,0,0,0.08); border-color: #ffb347; }
+        .auth-form { display: flex; flex-direction: column; gap: 1.2rem; }
+        .input-field { display: flex; flex-direction: column; gap: 5px; }
+        .input-field label { font-weight: 600; color: #0b4f6c; font-size: 0.9rem; margin-left: 5px; }
+        .input-field input, .input-field select { padding: 12px 18px; border-radius: 60px; border: 1.5px solid #cbdde9; background: white; font-size: 1rem; transition: 0.2s; }
+        .input-field input:focus, .input-field select:focus { border-color: #ffb347; box-shadow: 0 0 0 3px rgba(255,179,71,0.2); outline: none; }
+        .otp-group { display: flex; gap: 12px; align-items: center; }
+        .otp-group input { flex: 2; }
+        .otp-group button { flex: 1; background: #ffb347; border: none; border-radius: 60px; font-weight: 600; cursor: pointer; padding: 12px; transition: 0.2s; }
+        .otp-group button:hover { background: #ffa01e; transform: scale(0.98); }
+        .auth-btn { background: linear-gradient(95deg, #1f6e8c, #0b4f6c); border: none; color: white; font-weight: 700; padding: 14px 24px; border-radius: 60px; font-size: 1rem; cursor: pointer; transition: all 0.2s; margin-top: 8px; width: 100%; }
+        .auth-btn:hover { background: linear-gradient(95deg, #0b5a74, #063e55); transform: scale(0.98); }
+        .error-message { background: #fee2e2; color: #991b1b; padding: 10px 18px; border-radius: 40px; font-size: 0.9rem; margin-bottom: 8px; display: none; }
+        .demo-note { background: #fef9e3; border-radius: 40px; padding: 12px 16px; margin-top: 18px; font-size: 0.8rem; border-left: 4px solid #ffb347; }
+        .glass-container { max-width: 1400px; margin: 0 auto; background: rgba(255,255,255,0.97); backdrop-filter: blur(2px); border-radius: 2rem; box-shadow: 0 25px 45px -12px rgba(0,0,0,0.3); overflow: hidden; display: none; }
+        .header { background: linear-gradient(135deg, #0a2f44, #0b4f6c, #1b7b9e, #0b4f6c); background-size: 300% 300%; animation: gradientShift 8s ease infinite; padding: 1.2rem 2rem; color: white; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .header h1 { font-size: 2rem; display: flex; align-items: center; gap: 12px; animation: titleGlow 3s ease-in-out infinite; }
+        @keyframes titleGlow { 0% { text-shadow: 0 2px 5px rgba(0,0,0,0.2), 0 0 0px rgba(255,255,255,0); } 50% { text-shadow: 0 2px 10px rgba(0,0,0,0.3), 0 0 8px rgba(255,215,0,0.6); } 100% { text-shadow: 0 2px 5px rgba(0,0,0,0.2), 0 0 0px rgba(255,255,255,0); } }
+        .header h1 i { font-size: 2.2rem; animation: iconFloat 2s ease-in-out infinite; }
+        @keyframes iconFloat { 0% { transform: translateY(0px); } 50% { transform: translateY(-3px); } 100% { transform: translateY(0px); } }
+        .page-nav { display: flex; gap: 0.7rem; flex-wrap: wrap; }
+        .page-nav button { background: rgba(255,255,255,0.2); border: none; padding: 9px 22px; border-radius: 60px; color: white; font-weight: 600; cursor: pointer; transition: all 0.25s; backdrop-filter: blur(4px); font-size: 0.9rem; }
+        .page-nav button.active { background: #ffb347; color: #1e3a4d; transform: scale(1.02); }
+        .page-nav button:hover { background: #ffb347; color: #0a2f44; transform: translateY(-2px); }
+        .logout-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.6); color: white; padding: 6px 16px; border-radius: 40px; cursor: pointer; font-weight: 600; }
+        .user-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .panel { padding: 2rem; display: none; animation: fadeIn 0.35s ease; }
+        .panel.active-panel { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .image-gallery { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 2rem; justify-content: center; }
+        .gallery-card { background: white; border-radius: 1.5rem; overflow: hidden; flex: 1; min-width: 200px; box-shadow: 0 8px 20px rgba(0,0,0,0.1); transition: 0.3s; }
+        .gallery-card:hover { transform: translateY(-6px); }
+        .gallery-card img { width: 100%; height: 180px; object-fit: cover; transition: 0.4s; }
+        .gallery-card:hover img { transform: scale(1.03); }
+        .gallery-card .caption { padding: 0.8rem; text-align: center; font-weight: 600; color: #0b4f6c; }
+        .form-card { background: #ffffffdd; backdrop-filter: blur(8px); border-radius: 1.8rem; padding: 1.8rem; margin-bottom: 1rem; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid rgba(255,255,255,0.8); }
+        .form-card h2 { color: #0b4f6c; margin-bottom: 1.2rem; font-size: 1.6rem; border-left: 5px solid #ffb347; padding-left: 1rem; }
+        .form-grid { display: flex; flex-direction: column; gap: 1rem; }
+        input, textarea, select { width: 100%; padding: 14px 20px; border-radius: 50px; border: 1px solid #cbdde9; background: white; font-size: 0.95rem; }
+        textarea { border-radius: 28px; resize: vertical; }
+        .btn-primary { background: linear-gradient(95deg, #1f6e8c, #0b4f6c); border: none; color: white; font-weight: 700; padding: 14px 24px; border-radius: 50px; cursor: pointer; width: 100%; }
+        .suggestions-grid { display: flex; flex-direction: column; gap: 1.8rem; }
+        .suggestion-card { background: white; border-radius: 1.5rem; padding: 1.5rem; box-shadow: 0 8px 18px rgba(0,0,0,0.05); border: 1px solid #eef3fc; transition: 0.25s; }
+        .suggestion-card:hover { transform: translateY(-3px); }
+        .card-title { font-size: 1.4rem; font-weight: 700; color: #1a5a7a; }
+        .card-desc { margin: 10px 0; color: #2c3e4e; line-height: 1.5; }
+        .meta-row { background: #f8fafd; padding: 8px 16px; border-radius: 60px; font-size: 0.8rem; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 1rem; }
+        .vote-actions { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+        .vote-score { background: #eef2fa; padding: 6px 18px; border-radius: 60px; font-weight: bold; }
+        .vote-up, .vote-down { border: none; padding: 6px 16px; border-radius: 60px; font-weight: bold; cursor: pointer; }
+        .vote-up { background: #e0f2e9; color: #15803d; }
+        .vote-down { background: #ffe5e5; color: #b91c1c; }
+        .comment-section { margin-top: 1.2rem; border-top: 1px solid #e2edf2; padding-top: 1rem; }
+        .comment-list { max-height: 200px; overflow-y: auto; margin-bottom: 12px; font-size: 0.85rem; }
+        .comment-item { background: #fafcff; padding: 8px 12px; border-radius: 30px; margin-bottom: 8px; border-left: 3px solid #ffb347; }
+        .comment-form { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+        .comment-form input { flex: 2; padding: 8px 14px; border-radius: 60px; }
+        .comment-form button { background: #ffb347; border: none; padding: 8px 20px; border-radius: 60px; font-weight: bold; cursor: pointer; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 60px; font-size: 0.7rem; font-weight: bold; margin-left: 10px; }
+        .status-notstarted { background: #e2e3e5; color: #383d41; }
+        .status-progress { background: #fff3cd; color: #856404; }
+        .status-accepted { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .top-badge { background: #f59e0b; color: white; font-size: 0.7rem; font-weight: bold; padding: 4px 12px; border-radius: 60px; display: inline-block; margin-left: 12px; }
+        .admin-stats { display: flex; gap: 1.5rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .stat-card { background: white; border-radius: 1.2rem; padding: 1.2rem 1.8rem; flex: 1; text-align: center; border-left: 6px solid; }
+        .stat-card.accepted { border-left-color: #22c55e; }
+        .stat-card.rejected { border-left-color: #ef4444; }
+        .stat-card h3 { font-size: 1.8rem; margin: 0.5rem 0; }
+        .admin-table { width: 100%; border-collapse: collapse; background: white; border-radius: 1.5rem; display: block; overflow-x: auto; }
+        .admin-table th, .admin-table td { padding: 14px 12px; text-align: left; border-bottom: 1px solid #e2edf2; }
+        .update-status-btn { background: linear-gradient(135deg, #10b981, #059669); border: none; color: white; padding: 6px 16px; border-radius: 40px; cursor: pointer; }
+        footer { background: #e5f0f7; text-align: center; padding: 1rem; font-size: 0.75rem; color: #2c6279; }
+        @media (max-width: 800px) { .admin-table, .admin-table tbody, .admin-table tr, .admin-table td { display: block; width: 100%; } .admin-table tr { margin-bottom: 1rem; border: 1px solid #ccc; border-radius: 1rem; padding: 0.5rem; } }
+    </style>
+</head>
+<body>
+
+<!-- AUTH PAGE -->
+<div id="authPage" class="auth-container">
+    <div class="auth-header">
+        <i class="fas fa-university"></i>
+        <h2>SuggesTech</h2>
+        <p style="color:#3a6378; margin-top: 5px;">Innovate your campus</p>
+    </div>
+    <div class="auth-toggle">
+        <button id="showSignupBtn" class="active"><i class="fas fa-user-plus"></i> Sign Up</button>
+        <button id="showLoginBtn"><i class="fas fa-sign-in-alt"></i> Login</button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupFormContainer">
+        <form id="signupForm" class="auth-form">
+            <div class="input-field"><label><i class="fas fa-users"></i> Attendee</label>
+                <select id="signupRole">
+                    <option value="Student">Student</option>
+                    <option value="Admin">Admin</option>
+                </select>
+            </div>
+            <div class="input-field"><label><i class="fas fa-user"></i> Full Name</label><input type="text" id="signupName" placeholder="e.g., John Doe" required></div>
+            <div class="input-field"><label><i class="fas fa-envelope"></i> Email</label>
+                <div class="otp-group">
+                    <input type="email" id="signupEmail" placeholder="any email (student@gmail.com)" required>
+                    <button type="button" id="sendOtpBtn"><i class="fas fa-paper-plane"></i> Send OTP</button>
+                </div>
+            </div>
+            <div class="input-field"><label><i class="fas fa-key"></i> OTP</label><input type="text" id="signupOtp" placeholder="6-digit code" required></div>
+            <div class="input-field" id="studentPrnField"><label><i class="fas fa-id-card"></i> PRN Number</label><input type="text" id="signupPRN" placeholder="e.g., STU001"></div>
+            <div class="input-field" id="adminIdField" style="display: none;"><label><i class="fas fa-id-badge"></i> Admin ID</label><input type="text" id="signupAdminId" placeholder="e.g., ADMIN001"></div>
+            <div class="input-field"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="signupPassword" placeholder="••••••••" required></div>
+            <button type="submit" class="auth-btn"><i class="fas fa-user-check"></i> Create Account</button>
+            <div id="signupError" class="error-message"></div>
+        </form>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginFormContainer" style="display: none;">
+        <form id="loginForm" class="auth-form">
+            <div class="input-field"><label><i class="fas fa-users"></i> Login as</label>
+                <select id="loginRole">
+                    <option value="Student">Student (PRN)</option>
+                    <option value="Admin">Admin (ID)</option>
+                </select>
+            </div>
+            <div class="input-field" id="studentLoginField"><label><i class="fas fa-id-card"></i> PRN Number</label><input type="text" id="loginPRN" placeholder="e.g., STU001"></div>
+            <div class="input-field" id="adminLoginField" style="display: none;"><label><i class="fas fa-id-badge"></i> Admin ID</label><input type="text" id="loginAdminId" placeholder="e.g., ADMIN001"></div>
+            <div class="input-field"><label><i class="fas fa-lock"></i> Password</label><input type="password" id="loginPassword" placeholder="••••••••" required></div>
+            <button type="submit" class="auth-btn"><i class="fas fa-arrow-right-to-bracket"></i> Login</button>
+            <div id="loginError" class="error-message"></div>
+        </form>
+    </div>
+
+    <div class="demo-note">
+        <i class="fas fa-info-circle"></i> <strong>Demo accounts:</strong><br>
+        Student: PRN <code>STU001</code> / Password <code>123</code><br>
+        Admin: Admin ID <code>ADMIN001</code> / Password <code>admin</code><br>
+        <span style="background:#ffe5b4; padding:2px 6px; border-radius:20px;">📧 OTP will be shown in an alert if email fails (fallback).</span>
+    </div>
+    <div class="auth-footer"><i class="far fa-copyright"></i> CampusSphere – Every idea matters</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp" class="glass-container">
+    <div class="header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <h1><i class="fas fa-university"></i> SuggesTech</h1>
+            <span id="loggedUserDisplay" style="background: #ffb34740; padding: 6px 16px; border-radius: 40px; font-weight: 500;"></span>
+        </div>
+        <div class="user-info">
+            <div class="page-nav" id="navButtons"></div>
+            <button id="logoutMainBtn" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </div>
+    
+    <!-- STUDENT PORTAL – simplified suggestion form (no email, no department) -->
+    <div id="suggestIdeaPanel" class="panel">
+        <div class="image-gallery">
+            <div class="gallery-card"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQOKggGM_LqYZgFkmFDbxT1CX2DOu43BYoHfw&s" alt="library"><div class="caption">Smart Library</div></div>
+            <div class="gallery-card"><img src="https://thumbs.dreamstime.com/b/assortment-indonesian-buffet-dishes-canteen-food-display-full-display-stainless-steel-trays-filled-various-417915252.jpg" alt="canteen"><div class="caption">Food / Canteen</div></div>
+            <div class="gallery-card"><img src="https://www.alardinstitutes.com/img/alard-in.jpg" alt="infra"><div class="caption">Infrastructure</div></div>
+            <div class="gallery-card"><img src="https://www.dgu.ac/images/labs/SAP_Lab_2024.jpg" alt="labs"><div class="caption">Labs</div></div>
+        </div>
+        <div class="form-card">
+            <h2>✨ Propose a campus improvement</h2>
+            <form id="suggestionForm">
+                <div class="form-grid">
+                    <input type="text" id="title" placeholder="Title *" required>
+                    <textarea id="description" rows="3" placeholder="Describe your idea..." required></textarea>
+                    <input type="text" id="submitterName" placeholder="Your full name *" required>
+                    <!-- Removed email and department fields -->
+                    <button type="submit" class="btn-primary"><i class="fas fa-paper-plane"></i> Post Suggestion</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="allProposalsPanel" class="panel">
+        <div style="display:flex; justify-content:space-between; margin-bottom:1.2rem;">
+            <h2>📋 All proposals & discussions</h2>
+            <div><label>Sort by:</label><select id="sortOrder"><option value="high">Highest Votes</option><option value="low">Lowest Votes</option><option value="new">Newest</option><option value="old">Oldest</option></select><span id="totalCountBadge" style="margin-left:10px;"></span></div>
+        </div>
+        <div id="suggestionsList"></div>
+    </div>
+
+    <div id="topDemandsPanel" class="panel">
+        <h2>🔥 Highly Rated Demands</h2>
+        <p>Ranked by community score.</p>
+        <div id="topDemandsList"></div>
+    </div>
+
+    <div id="adminPanel" class="panel">
+        <h2>👨‍💼 Admin Review</h2>
+        <div class="admin-stats">
+            <div class="stat-card accepted"><p>Accepted Ideas</p><h3 id="acceptedCount">0</h3></div>
+            <div class="stat-card rejected"><p>Rejected Ideas</p><h3 id="rejectedCount">0</h3></div>
+        </div>
+        <div class="filter-bar">
+            <label>Filter by status:</label>
+            <select id="adminStatusFilter">
+                <option value="all">All</option>
+                <option value="Not Started">Not Started</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <button id="refreshAdminBtn" class="btn-primary" style="width:auto; padding:8px 24px;">🔄 Refresh</button>
+        </div>
+        <div id="adminTableContainer"></div>
+    </div>
+    <footer>Every vote & comment shapes our campus • Data saved locally • OTP via EmailJS (fallback alert if fails)</footer>
+</div>
+
+<script>
+    // ========== EMAILJS CONFIGURATION ==========
+    (function() {
+        const EMAILJS_PUBLIC_KEY = "L_uLTenZH2EdQAHT7";
+        const EMAILJS_SERVICE_ID = "service_q3n8rbi";
+        const EMAILJS_TEMPLATE_ID = "template_k4xraim";
+        const RECIPIENT_EMAIL = "gosavihiranmai1@gmail.com";
+
+        emailjs.init(EMAILJS_PUBLIC_KEY);
+
+        window.sendEmailNotification = function(subject, messageBody) {
+            const templateParams = { to_email: RECIPIENT_EMAIL, subject: subject, message: messageBody };
+            return emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+                .then(() => console.log("Notification email sent"))
+                .catch(err => console.error("Notification email failed", err));
+        };
+        
+        window.sendOTPEmail = async function(toEmail, otp) {
+            const templateParams = { to_email: toEmail, subject: "Your OTP for SuggesTech", message: `Your OTP is: ${otp}\nValid for 5 minutes.` };
+            try {
+                await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams);
+                return true;
+            } catch(error) {
+                console.error("OTP email failed:", error);
+                alert(`⚠️ EmailJS error.\n\nOTP for ${toEmail} is: ${otp}\n\nPlease check your EmailJS template (To Email must be {{to_email}}).`);
+                return false;
+            }
+        };
+    })();
+
+    // ========== OOP MODELS & DATABASE ==========
+    class Suggestion {
+        constructor(id, title, description, submitterName, submitterEmail, personalInfo, score = 0, createdAt = new Date().toISOString()) {
+            this.id = id; this.title = title; this.description = description; this.submitterName = submitterName;
+            this.submitterEmail = submitterEmail; this.personalInfo = personalInfo || ""; this.score = score;
+            this.createdAt = createdAt; this.adminStatus = "Not Started"; this.comments = [];
+        }
+    }
+    class VoteRecord { constructor(suggestionId, voterEmail, voteValue) { this.suggestionId = suggestionId; this.voterEmail = voterEmail; this.voteValue = voteValue; this.updatedAt = new Date().toISOString(); } }
+    class CampusDB {
+        constructor() {
+            this.STORAGE_SUGGESTIONS = "campus_suggestions_final";
+            this.STORAGE_VOTES = "campus_votes_final";
+            this.STORAGE_USERS = "campus_users_final";
+            this._initDB();
+        }
+        _initDB() {
+            if (!localStorage.getItem(this.STORAGE_USERS)) {
+                const demoUsers = [
+                    { role: "Student", name: "John Doe", email: "john@campus.edu", prn: "STU001", adminId: null, password: "123" },
+                    { role: "Admin", name: "Admin User", email: "admin@campus.edu", prn: null, adminId: "ADMIN001", password: "admin" }
+                ];
+                localStorage.setItem(this.STORAGE_USERS, JSON.stringify(demoUsers));
+            }
+            if (!localStorage.getItem(this.STORAGE_SUGGESTIONS)) {
+                const demos = [
+                    new Suggestion(2001, "More green spaces", "Add relaxing zones near library.", "Emma Watson", "emma@campus.edu", "Environment Club", 8),
+                    new Suggestion(2002, "24/7 study pods", "Acoustic pods with fast WiFi.", "James Lee", "j.lee@student.edu", "Engineering", 12),
+                    new Suggestion(2003, "Bus tracker app", "Real-time GPS for shuttles.", "Priya Sharma", "priya.s@university.edu", "CS Dept", 5)
+                ];
+                demos[0].adminStatus = "In Progress"; demos[1].adminStatus = "Accepted"; demos[2].adminStatus = "Rejected";
+                localStorage.setItem(this.STORAGE_SUGGESTIONS, JSON.stringify(demos));
+            }
+            if (!localStorage.getItem(this.STORAGE_VOTES)) {
+                localStorage.setItem(this.STORAGE_VOTES, JSON.stringify([]));
+                this._recalculateAllScores();
+            } else { this._recalculateAllScores(); }
+        }
+        _recalculateAllScores() {
+            const suggestions = this.getAllSuggestions(); const votes = this.getVotes(); const map = new Map();
+            for (let v of votes) map.set(v.suggestionId, (map.get(v.suggestionId)||0) + v.voteValue);
+            for (let s of suggestions) s.score = map.get(s.id) || 0;
+            this.saveSuggestions(suggestions);
+        }
+        getAllSuggestions() { return JSON.parse(localStorage.getItem(this.STORAGE_SUGGESTIONS)||"[]").map(s => Object.assign(new Suggestion(), s)); }
+        saveSuggestions(suggestions) { localStorage.setItem(this.STORAGE_SUGGESTIONS, JSON.stringify(suggestions)); }
+        addSuggestion(s) { const all = this.getAllSuggestions(); all.push(s); this.saveSuggestions(all); return true; }
+        updateSuggestion(id, fields) { const all = this.getAllSuggestions(); const idx = all.findIndex(s=>s.id===id); if(idx!==-1){ Object.assign(all[idx], fields); this.saveSuggestions(all); return true; } return false; }
+        addComment(id, comment) { const all = this.getAllSuggestions(); const s = all.find(s=>s.id===id); if(s) { s.comments.push(comment); this.saveSuggestions(all); return true; } return false; }
+        getVotes() { return JSON.parse(localStorage.getItem(this.STORAGE_VOTES)||"[]").map(v=>new VoteRecord(v.suggestionId, v.voterEmail, v.voteValue)); }
+        saveVotes(votes) { localStorage.setItem(this.STORAGE_VOTES, JSON.stringify(votes)); }
+        setUserVote(sugId, email, val) {
+            let votes = this.getVotes(); const idx = votes.findIndex(v=>v.suggestionId===sugId && v.voterEmail===email);
+            let delta = val; if(idx!==-1){ delta = val - votes[idx].voteValue; votes[idx].voteValue = val; } else votes.push(new VoteRecord(sugId, email, val));
+            this.saveVotes(votes);
+            const sug = this.getAllSuggestions().find(s=>s.id===sugId); if(sug) this.updateSuggestion(sugId, { score: sug.score + delta });
+            return true;
+        }
+        getUsers() { return JSON.parse(localStorage.getItem(this.STORAGE_USERS)||"[]"); }
+        saveUsers(users) { localStorage.setItem(this.STORAGE_USERS, JSON.stringify(users)); }
+        findUserByPRN(prn) { return this.getUsers().find(u=>u.prn === prn); }
+        findUserByAdminId(adminId) { return this.getUsers().find(u=>u.adminId === adminId); }
+        addUser(user) { const users = this.getUsers(); if((user.prn && users.find(u=>u.prn===user.prn)) || (user.adminId && users.find(u=>u.adminId===user.adminId))) return false; users.push(user); this.saveUsers(users); return true; }
+    }
+    class CampusController {
+        constructor() { this.db = new CampusDB(); }
+        getSuggestionsSorted() { let all = this.db.getAllSuggestions(); all.sort((a,b)=>b.score - a.score); return all; }
+        createSuggestion(t,d,n,e,p) { const id=Date.now(); const sug=new Suggestion(id,t,d,n,e,p); this.db.addSuggestion(sug); return sug; }
+        castVote(id,email,val) { this.db.setUserVote(id,email,val); }
+        addComment(id,name,email,text) { this.db.addComment(id,{name,email,text,timestamp:new Date().toISOString()}); }
+        updateStatus(id,status) { this.db.updateSuggestion(id,{adminStatus:status}); }
+        getAllRaw() { return this.db.getAllSuggestions(); }
+        getCounts() { const all=this.db.getAllSuggestions(); return { accepted:all.filter(s=>s.adminStatus==="Accepted").length, rejected:all.filter(s=>s.adminStatus==="Rejected").length }; }
+        loginStudent(prn, pass) { const user = this.db.findUserByPRN(prn); return (user && user.password === pass && user.role === "Student") ? user : null; }
+        loginAdmin(adminId, pass) { const user = this.db.findUserByAdminId(adminId); return (user && user.password === pass && user.role === "Admin") ? user : null; }
+        signup(role, name, email, prn, adminId, pass) { 
+            if(role==="Student") {
+                if(this.db.findUserByPRN(prn)) throw new Error("PRN already exists.");
+                const newUser = { role, name, email, prn, adminId: null, password: pass };
+                this.db.addUser(newUser);
+                return newUser;
+            } else {
+                if(this.db.findUserByAdminId(adminId)) throw new Error("Admin ID already exists.");
+                const newUser = { role, name, email, prn: null, adminId, password: pass };
+                this.db.addUser(newUser);
+                return newUser;
+            }
+        }
+    }
+    const controller = new CampusController();
+    let currentUser = null, pendingOtp = null, pendingOtpExpiry = null;
+
+    // ========== UI HELPERS ==========
+    function showToast(msg, isErr=false) { const t=document.createElement('div'); t.innerHTML=`<i class="fas ${isErr?'fa-exclamation-triangle':'fa-check-circle'}"></i> ${msg}`; t.style.cssText='position:fixed;bottom:25px;right:25px;background:#fff;padding:12px 24px;border-radius:60px;font-weight:bold;box-shadow:0 8px 20px rgba(0,0,0,0.15);z-index:9999;'; t.style.background=isErr?'#fee2e2':'#dcfce7'; t.style.color=isErr?'#991b1b':'#166534'; document.body.appendChild(t); setTimeout(()=>t.remove(),3500); }
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, m=>m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+
+    // ========== DYNAMIC FORM TOGGLES ==========
+    const signupRole = document.getElementById('signupRole');
+    const studentPrnField = document.getElementById('studentPrnField');
+    const adminIdField = document.getElementById('adminIdField');
+    function toggleSignupFields() {
+        if (signupRole.value === 'Student') {
+            studentPrnField.style.display = 'flex';
+            adminIdField.style.display = 'none';
+            document.getElementById('signupPRN').required = true;
+            document.getElementById('signupAdminId').required = false;
+            document.getElementById('signupAdminId').value = '';
+        } else {
+            studentPrnField.style.display = 'none';
+            adminIdField.style.display = 'flex';
+            document.getElementById('signupPRN').required = false;
+            document.getElementById('signupAdminId').required = true;
+            document.getElementById('signupPRN').value = '';
+        }
+    }
+    signupRole.addEventListener('change', toggleSignupFields);
+    toggleSignupFields();
+
+    const loginRole = document.getElementById('loginRole');
+    const studentLoginField = document.getElementById('studentLoginField');
+    const adminLoginField = document.getElementById('adminLoginField');
+    function toggleLoginFields() {
+        if (loginRole.value === 'Student') {
+            studentLoginField.style.display = 'flex';
+            adminLoginField.style.display = 'none';
+            document.getElementById('loginPRN').required = true;
+            document.getElementById('loginAdminId').required = false;
+            document.getElementById('loginAdminId').value = '';
+        } else {
+            studentLoginField.style.display = 'none';
+            adminLoginField.style.display = 'flex';
+            document.getElementById('loginPRN').required = false;
+            document.getElementById('loginAdminId').required = true;
+            document.getElementById('loginPRN').value = '';
+        }
+    }
+    loginRole.addEventListener('change', toggleLoginFields);
+    toggleLoginFields();
+
+    // ========== ROLE-BASED UI CONFIGURATION ==========
+    function configureUIForRole() {
+        const navContainer = document.getElementById('navButtons');
+        navContainer.innerHTML = '';
+        const suggestBtn = document.createElement('button'); suggestBtn.id = 'suggestNavBtn'; suggestBtn.innerHTML = '💡 Suggest Idea';
+        const allBtn = document.createElement('button'); allBtn.id = 'allNavBtn'; allBtn.innerHTML = '📋 All Proposals';
+        const topBtn = document.createElement('button'); topBtn.id = 'topNavBtn'; topBtn.innerHTML = '🔥 Top Demands';
+        const adminBtn = document.createElement('button'); adminBtn.id = 'adminNavBtn'; adminBtn.innerHTML = '👨‍💼 Admin';
+        if (currentUser.role === 'Student') {
+            navContainer.appendChild(suggestBtn); navContainer.appendChild(allBtn); navContainer.appendChild(topBtn);
+            document.getElementById('adminPanel').classList.remove('active-panel');
+        } else {
+            navContainer.appendChild(topBtn); navContainer.appendChild(adminBtn);
+            document.getElementById('suggestIdeaPanel').classList.remove('active-panel');
+            document.getElementById('allProposalsPanel').classList.remove('active-panel');
+        }
+        attachNavEvents();
+        if (currentUser.role === 'Student') { document.getElementById('suggestIdeaPanel').classList.add('active-panel'); document.getElementById('suggestNavBtn').classList.add('active'); }
+        else { document.getElementById('topDemandsPanel').classList.add('active-panel'); document.getElementById('topDemandsNavBtn').classList.add('active'); }
+    }
+    function attachNavEvents() {
+       const suggestBtn = document.getElementById('suggestNavBtn');
+       const allBtn = document.getElementById('allNavBtn');
+       const topBtn = document.getElementById('topNavBtn');
+        const adminBtn = document.getElementById('adminNavBtn');
+        if (suggestBtn) suggestBtn.onclick = () => setActivePanel('suggest');
+        if (allBtn) allBtn.onclick = () => setActivePanel('all');
+        if (topBtn) topBtn.onclick = () => setActivePanel('top');
+        if (adminBtn) adminBtn.onclick = () => setActivePanel('admin');
+    }
+    const panels = { suggest:'suggestIdeaPanel', all:'allProposalsPanel', top:'topDemandsPanel', admin:'adminPanel' };
+    function setActivePanel(panelId) {
+        if (currentUser.role === 'Student' && panelId === 'admin') return;
+        if (currentUser.role === 'Admin' && (panelId === 'suggest' || panelId === 'all')) return;
+        Object.values(panels).forEach(id => document.getElementById(id).classList.remove('active-panel'));
+        document.getElementById(panels[panelId]).classList.add('active-panel');
+        const activeBtn = document.getElementById(`${panelId}NavBtn`);
+        if (activeBtn) { document.querySelectorAll('.page-nav button').forEach(btn => btn.classList.remove('active')); activeBtn.classList.add('active'); }
+        if (panelId === 'all') renderAllProposals();
+        else if (panelId === 'top') renderTopDemands();
+        else if (panelId === 'admin') renderAdminView();
+    }
+    
+    // ========== RENDER FUNCTIONS ==========
+    function getStatusBadge(status) {
+        let statusClass = '';
+        if (status === 'Not Started') statusClass = 'status-notstarted';
+        else if (status === 'In Progress') statusClass = 'status-progress';
+        else if (status === 'Accepted') statusClass = 'status-accepted';
+        else if (status === 'Rejected') statusClass = 'status-rejected';
+        return `<span class="status-badge ${statusClass}">${status}</span>`;
+    }
+
+    function renderAllProposals() {
+        let all = controller.getAllRaw(); const sort = document.getElementById("sortOrder").value;
+        if(sort==="high") all.sort((a,b)=>b.score-a.score); else if(sort==="low") all.sort((a,b)=>a.score-b.score);
+        else if(sort==="new") all.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+        else all.sort((a,b)=>new Date(a.createdAt)-new Date(b.createdAt));
+        document.getElementById('totalCountBadge').innerText = `${all.length} idea${all.length!==1?'s':''}`;
+        const container = document.getElementById('suggestionsList');
+        if(!all.length){ container.innerHTML='<div class="empty-msg">No suggestions yet.</div>'; return; }
+        let html='';
+        for(let s of all){
+            const commentsHtml = s.comments.map(c=>`
+            <div class="comment-item">
+               <span class="comment-meta">
+                  Anonymous · ${new Date(c.timestamp).toLocaleString()}
+               </span><br>
+               ${escapeHtml(c.text)}
+            </div>`).join('');
+            html+=`<div class="suggestion-card">
+                        <div class="card-title">${escapeHtml(s.title)} ${getStatusBadge(s.adminStatus)}</div>
+                        <div class="card-desc">${escapeHtml(s.description)}</div>
+                        <div class="meta-row">
+                           <span>👤 Anonymous</span> | 
+                           <span>📧 Hidden</span> | 
+                           <span>ℹ️ ${escapeHtml(s.personalInfo||'—')}</span>
+                        </div>
+                        <div class="vote-actions">
+                            <div class="vote-score">⭐ Score: ${s.score}</div>
+                            <div class="vote-buttons">
+                                <button class="vote-up" data-id="${s.id}">👍 Upvote</button>
+                                <button class="vote-down" data-id="${s.id}">👎 Downvote</button>
+                            </div>
+                        </div>
+                        <div class="comment-section">
+                            <div class="comment-list">${commentsHtml||'<em>No comments.</em>'}</div>
+                            <div class="comment-form">
+                                <input type="text" placeholder="Write a comment..." id="ctext_${s.id}">
+                                <button class="add-comment-btn" data-id="${s.id}">Post</button>
+                            </div>
+                        </div>
+                    </div>`;
+        }
+        container.innerHTML = html;
+        attachEvents();
+    }
+    function attachEvents() {
+        document.querySelectorAll('.vote-up, .vote-down').forEach(btn=>{ btn.onclick = (e)=>{
+            const val = btn.classList.contains('vote-up')?1:-1; const id = parseInt(btn.dataset.id);
+            const email = currentUser?.email || "guest@campus.edu";
+            controller.castVote(id, email, val);
+            sendEmailNotification(`Vote on suggestion #${id}`, `${currentUser?.name||'User'} voted ${val>0?'up':'down'}.`);
+            renderAllProposals(); renderTopDemands(); renderAdminView();
+        };});
+        document.querySelectorAll('.add-comment-btn').forEach(btn=>{ btn.onclick = ()=>{
+            const id = parseInt(btn.dataset.id); const text = document.getElementById(`ctext_${id}`).value.trim();
+            if(!text) return showToast("Comment empty",true);
+            controller.addComment(id, currentUser?.name||"Anonymous", currentUser?.email||"guest@campus.edu", text);
+            sendEmailNotification(`New comment on suggestion #${id}`, `"${text}"`);
+            document.getElementById(`ctext_${id}`).value = '';
+            renderAllProposals();
+        };});
+    }
+    function renderTopDemands() {
+        const all = controller.getSuggestionsSorted(); const container = document.getElementById('topDemandsList');
+        if(!all.length){ container.innerHTML='<div class="empty-msg">No ideas yet.</div>'; return; }
+        let html = ''; const isAdmin = currentUser && currentUser.role === 'Admin';
+        for(let s of all){
+            let badge = ''; const idx = all.indexOf(s);
+            if (idx === 0) badge = '<span class="top-badge">🏆 MOST NEEDED</span>';
+            else if (idx === 1) badge = '<span class="top-badge">⭐ HIGH DEMAND</span>';
+            else if (idx === 2) badge = '<span class="top-badge">📈 STRONG INTEREST</span>';
+            const commentsHtml = s.comments.map(c => `<div class="comment-item"><span class="comment-meta">${escapeHtml(c.name)} (${escapeHtml(c.email)}) · ${new Date(c.timestamp).toLocaleString()}</span><br>${escapeHtml(c.text)}</div>`).join('');
+            html += `<div class="suggestion-card"><div class="card-title">${escapeHtml(s.title)} ${badge}</div><div class="card-desc">${escapeHtml(s.description)}</div>`;
+            if (!isAdmin) html += `<div class="meta-row"><span>👤 ${escapeHtml(s.submitterName)}</span> | <span>📧 ${escapeHtml(s.submitterEmail)}</span> | <span>ℹ️ ${escapeHtml(s.personalInfo||'—')}</span></div>`;
+            html += `<div class="vote-actions"><div class="vote-score">⭐ Score: ${s.score}</div><div class="vote-buttons"><button class="vote-up" data-id="${s.id}">👍 Upvote</button><button class="vote-down" data-id="${s.id}">👎 Downvote</button></div></div><div class="comment-section"><div class="comment-list">${commentsHtml||'<em>No comments.</em>'}</div>`;
+            if (isAdmin) html += `<div class="comment-form"><input type="text" placeholder="Admin comment..." id="admin_comment_${s.id}" style="flex:3"><button class="admin-add-comment-btn" data-id="${s.id}">Post as Admin</button></div>`;
+            html += `</div></div>`;
+        }
+        container.innerHTML = html;
+        document.querySelectorAll('.vote-up, .vote-down').forEach(btn => { btn.onclick = () => { const val = btn.classList.contains('vote-up')?1:-1; const id = parseInt(btn.dataset.id); controller.castVote(id, currentUser.email, val); renderTopDemands(); if(currentUser.role==='Student') renderAllProposals(); renderAdminView(); }; });
+        if (isAdmin) {
+            document.querySelectorAll('.admin-add-comment-btn').forEach(btn => { btn.onclick = () => { const id = parseInt(btn.dataset.id); const text = document.getElementById(`admin_comment_${id}`).value.trim(); if(!text) return showToast("Comment empty",true); controller.addComment(id, currentUser.name, currentUser.email, text); document.getElementById(`admin_comment_${id}`).value = ''; renderTopDemands(); if(currentUser.role==='Student') renderAllProposals(); renderAdminView(); }; });
+        }
+    }
+    
+    function renderAdminView() {
+        let all = controller.getAllRaw();
+        const filter = document.getElementById('adminStatusFilter').value;
+        if (filter !== 'all') all = all.filter(s => s.adminStatus === filter);
+        const container = document.getElementById('adminTableContainer');
+        if (!all.length) {
+            container.innerHTML = '<div class="empty-msg">No ideas match filter.</div>';
+        } else {
+            let html = `<table class="admin-table"><thead>
+                <tr><th>ID</th><th>Title</th><th>Submitter</th><th>Email</th><th>Score</th><th>Status</th><th>Action</th></tr>
+                </thead><tbody>`;
+            for (let s of all) {
+                html += `<tr>
+                    <td>${s.id}</td>
+                    <td>${escapeHtml(s.title)}</td>
+                    <td>${escapeHtml(s.submitterName)}</td>
+                    <td>${escapeHtml(s.submitterEmail)}</td>
+                    <td>${s.score}</td>
+                    <td>
+                        <select class="status-select" data-id="${s.id}">
+                            <option ${s.adminStatus === 'Not Started' ? 'selected' : ''}>Not Started</option>
+                            <option ${s.adminStatus === 'In Progress' ? 'selected' : ''}>In Progress</option>
+                            <option ${s.adminStatus === 'Accepted' ? 'selected' : ''}>Accepted</option>
+                            <option ${s.adminStatus === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                        </select>
+                    </td>
+                    <td><button class="update-status-btn" data-id="${s.id}"><i class="fas fa-save"></i> Update</button></td>
+                </tr>`;
+            }
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+        document.querySelectorAll('.update-status-btn').forEach(btn => {
+            btn.onclick = (e) => {
+                e.preventDefault();
+                const row = btn.closest('tr');
+                const select = row.querySelector('.status-select');
+                const newStatus = select.value;
+                const id = parseInt(btn.getAttribute('data-id'));
+                controller.updateStatus(id, newStatus);
+                sendEmailNotification(`Status changed`, `Suggestion #${id} → ${newStatus}`);
+                renderAdminView();
+                renderAllProposals();
+                renderTopDemands();
+                showToast(`Status updated to "${newStatus}"`, false);
+            };
+        });
+        const counts = controller.getCounts();
+        document.getElementById('acceptedCount').innerText = counts.accepted;
+        document.getElementById('rejectedCount').innerText = counts.rejected;
+    }
+
+    // ========== OTP & AUTH ==========
+    document.getElementById('sendOtpBtn').addEventListener('click', async () => {
+        const email = document.getElementById('signupEmail').value.trim();
+        if(!email || !email.includes('@')){ showToast("Valid email required", true); return; }
+        const otp = Math.floor(100000 + Math.random() * 900000).toString();
+        pendingOtp = otp;
+        pendingOtpExpiry = Date.now() + 5 * 60 * 1000;
+        console.log("Generated OTP:", otp);
+        const sent = await window.sendOTPEmail(email, otp);
+        if(sent) showToast(`OTP sent to ${email}`, false);
+        else showToast(`OTP shown in alert (email failed).`, false);
+    });
+
+    // LOGIN
+    document.getElementById('loginForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const role = loginRole.value;
+        let user = null;
+        if (role === 'Student') {
+            const prn = document.getElementById('loginPRN').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            user = controller.loginStudent(prn, pass);
+            if (!user) document.getElementById('loginError').innerText = "Invalid PRN or password.";
+        } else {
+            const adminId = document.getElementById('loginAdminId').value.trim();
+            const pass = document.getElementById('loginPassword').value;
+            user = controller.loginAdmin(adminId, pass);
+            if (!user) document.getElementById('loginError').innerText = "Invalid Admin ID or password.";
+        }
+        if(user){
+            currentUser = user;
+            document.getElementById('authPage').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            document.getElementById('loggedUserDisplay').innerHTML = `👤 ${user.name} (${user.role})`;
+            configureUIForRole();
+            renderAllProposals(); renderTopDemands(); renderAdminView();
+            showToast(`Welcome ${user.name}!`);
+        } else {
+            document.getElementById('loginError').style.display = 'block';
+        }
+    });
+
+    // SIGNUP
+    document.getElementById('signupForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const role = signupRole.value;
+        const name = document.getElementById('signupName').value.trim();
+        const email = document.getElementById('signupEmail').value.trim();
+        const otpInput = document.getElementById('signupOtp').value.trim();
+        const prn = document.getElementById('signupPRN').value.trim();
+        const adminId = document.getElementById('signupAdminId').value.trim();
+        const pass = document.getElementById('signupPassword').value;
+
+        if(!pendingOtp){
+            showToast("Please request an OTP first.", true);
+            return;
+        }
+        if(Date.now() > pendingOtpExpiry){
+            showToast("OTP has expired. Please request a new one.", true);
+            pendingOtp = null;
+            return;
+        }
+        if(otpInput !== pendingOtp){
+            showToast(`Invalid OTP.`, true);
+            return;
+        }
+
+        try {
+            controller.signup(role, name, email, (role==='Student'?prn:null), (role==='Admin'?adminId:null), pass);
+            showToast("Account created successfully! Please login.", false);
+            document.getElementById('signupForm').reset();
+            pendingOtp = null;
+            pendingOtpExpiry = null;
+            document.getElementById('showLoginBtn').click();
+        } catch(err){
+            document.getElementById('signupError').style.display='block';
+            document.getElementById('signupError').innerText = err.message;
+        }
+    });
+
+    // UI toggles
+    const showLogin = document.getElementById('showLoginBtn');
+    const showSignup = document.getElementById('showSignupBtn');
+    const loginContainer = document.getElementById('loginFormContainer');
+    const signupContainer = document.getElementById('signupFormContainer');
+    showSignup.classList.add('active');
+    showLogin.classList.remove('active');
+    signupContainer.style.display = 'block';
+    loginContainer.style.display = 'none';
+    showSignup.onclick = () => { showSignup.classList.add('active'); showLogin.classList.remove('active'); signupContainer.style.display='block'; loginContainer.style.display='none'; };
+    showLogin.onclick = () => { showLogin.classList.add('active'); showSignup.classList.remove('active'); loginContainer.style.display='block'; signupContainer.style.display='none'; };
+
+    document.getElementById('logoutMainBtn').addEventListener('click', ()=>{
+        currentUser = null;
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('authPage').style.display = 'block';
+        document.getElementById('loginForm').reset(); document.getElementById('signupForm').reset();
+        document.getElementById('loginError').style.display='none'; document.getElementById('signupError').style.display='none';
+        showSignup.click();
+    });
+
+    // Refresh button and filter
+    document.getElementById('refreshAdminBtn').addEventListener('click', () => {
+        renderAdminView();
+        showToast("Admin view refreshed", false);
+    });
+    document.getElementById('adminStatusFilter').addEventListener('change', () => {
+        renderAdminView();
+    });
+
+    // SUGGESTION FORM – simplified: no email, no department
+    document.getElementById('suggestionForm').addEventListener('submit', (e)=>{
+        e.preventDefault();
+        const title = document.getElementById('title').value.trim();
+        const desc = document.getElementById('description').value.trim();
+        const name = document.getElementById('submitterName').value.trim();
+        // Use logged-in user's email if available, otherwise a default
+        const email = currentUser?.email || "student@campus.edu";
+        const personal = ""; // department field removed
+        if (!title || !desc || !name) {
+            showToast("Please fill in all fields", true);
+            return;
+        }
+        try {
+            controller.createSuggestion(title, desc, name, email, personal);
+            sendEmailNotification(`New suggestion: "${title}"`, `By ${name} (${email})\n${desc}`);
+            showToast("Suggestion added!");
+            document.getElementById('suggestionForm').reset();
+            renderAllProposals(); renderTopDemands(); renderAdminView();
+        } catch(err){ showToast(err.message, true); }
+    });
+</script>
+</body>
+</html>
